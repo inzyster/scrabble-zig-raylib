@@ -1,4 +1,3 @@
-const std = @import("std");
 const rl = @import("raylib");
 
 const image_table = @embedFile("./assets/table.jpg");
@@ -172,7 +171,7 @@ const Tile = struct {
         const text = [1:0]u8{self.letter};
         rl.drawRectangle(self.posX(), self.posY() - self.thick - hover + self.height, self.width, self.thick, edge);
         rl.drawRectangle(self.posX(), self.posY() - self.thick - hover, self.width, self.height, face);
-        rl.drawText((&text).ptr, self.posX() + 7, self.posY() - self.thick - hover + 4, 20, letter);
+        rl.drawText(&text, self.posX() + 7, self.posY() - self.thick - hover + 4, 20, letter);
     }
 
     /// animate the tile towards the mouse, biased towards the grid. should be called once per frame.
@@ -279,9 +278,14 @@ const Bag = struct {
 
     /// generate a fresh bag by shuffling the correct distribution of scrabble tiles
     fn fresh() Bag {
-        const rand = std.crypto.random;
         var loc: [98]u8 = scrabble_bag.*;
-        rand.shuffle(u8, &loc);
+        var i: i32 = loc.len - 1;
+        while (i > 0) : (i -= 1) {
+            const j: usize = @intCast(rl.getRandomValue(0, i));
+            const tmp = loc[@intCast(i)];
+            loc[@intCast(i)] = loc[j];
+            loc[j] = tmp;
+        }
         return Bag{
             .scrambled = loc,
             .next = 0,
@@ -403,13 +407,13 @@ pub fn main() anyerror!void {
     };
     var tile_visible = false;
 
-    const image_table_mem = rl.loadImageFromMemory(".jpg", image_table);
-    const image_table_tex = rl.loadTextureFromImage(image_table_mem);
+    const image_table_mem = try rl.loadImageFromMemory(".jpg", image_table);
+    const image_table_tex = try rl.loadTextureFromImage(image_table_mem);
 
-    const sound_pickup_mem = rl.loadWaveFromMemory(".wav", sound_pickup);
-    const sound_place_mem = rl.loadWaveFromMemory(".wav", sound_place);
-    const sound_tap_mem = rl.loadWaveFromMemory(".wav", sound_tap);
-    const sound_shuffle_mem = rl.loadWaveFromMemory(".wav", sound_shuffle);
+    const sound_pickup_mem = try rl.loadWaveFromMemory(".wav", sound_pickup);
+    const sound_place_mem = try rl.loadWaveFromMemory(".wav", sound_place);
+    const sound_tap_mem = try rl.loadWaveFromMemory(".wav", sound_tap);
+    const sound_shuffle_mem = try rl.loadWaveFromMemory(".wav", sound_shuffle);
     const sound_pickup_wav = rl.loadSoundFromWave(sound_pickup_mem);
     const sound_place_wav = rl.loadSoundFromWave(sound_place_mem);
     const sound_tap_wav = rl.loadSoundFromWave(sound_tap_mem);
@@ -423,7 +427,7 @@ pub fn main() anyerror!void {
         rl.drawTexture(image_table_tex, 0, 0, rl.Color.white);
         defer rl.drawFPS(10, 10);
 
-        var mouse_click = rl.isMouseButtonPressed(rl.MouseButton.mouse_button_left);
+        var mouse_click = rl.isMouseButtonPressed(rl.MouseButton.left);
         const t = rl.getTime();
         rl.drawText("math scrabble game thing", 175, 10, 20, rl.Color.dark_brown.alpha(0.2));
 

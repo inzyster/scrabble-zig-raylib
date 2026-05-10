@@ -1,11 +1,12 @@
 .{
-    .name = "23-raylib-game",
+    .name = .scrabble,
+    .fingerprint = 0x31f77cef866cbcc9,
     .version = "0.0.0",
     .minimum_zig_version = "0.11.0",
     .dependencies = .{
-        .@"raylib-zig" = .{
-            .url = "git+https://github.com/Not-Nik/raylib-zig?ref=devel#0dcee846f480125cf0c6217ccd4b77dec4e499d5",
-            .hash = "12208b80634f956fda0609101e55f856deef01f0ac1e59868bebe3bc38272cd31aaa",
+        .raylib_zig = .{
+            .url = "git+https://github.com/raylib-zig/raylib-zig#58f3c0fa328fc9ff48d17c2c3771ab9c5114aaa6",
+            .hash = "raylib_zig-6.0.0-KE8REMNkBQCpxwqT9ubVNf5aEOcWRUVIaH2sgt_sDDoZ",
         },
     },
     .paths = .{
